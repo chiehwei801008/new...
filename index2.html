@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互動式 FP&A 作業甘特圖</title>
+    <style>
+        body {
+            font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+            background-color: #f4f7f6;
+            padding: 20px;
+        }
+        .gantt-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed; /* 固定寬度讓拖拉更直覺 */
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+        td {
+            padding: 15px 5px;
+            border: 1px solid #eee;
+            text-align: center;
+            height: 50px;
+            transition: background 0.2s;
+        }
+        /* 拖曳經過時的樣式 */
+        .drag-over {
+            background-color: #e3f2fd !important;
+            border: 2px dashed #3498db !important;
+        }
+
+        .task-name {
+            text-align: left;
+            font-weight: bold;
+            width: 30%;
+            color: #34495e;
+            background-color: #fcfcfc;
+        }
+        
+        /* 進度條樣式 */
+        .bar {
+            height: 25px;
+            border-radius: 12px;
+            display: block;
+            margin: 0 auto;
+            cursor: grab; /* 提示可抓取 */
+            width: 90%;
+        }
+        .bar:active { cursor: grabbing; }
+
+        .actual { background-color: #27ae60; }
+        .forecast { background-color: #3498db; }
+        .align { background-color: #f39c12; }
+        .submit { background-color: #e74c3c; }
+
+        .legend {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 0.9em;
+        }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    </style>
+</head>
+<body>
+
+<div class="gantt-container">
+    <h2>FP&A 每月財務循環作業 (可拖拉調整)</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>作業項目</th>
+                <th>第一週 (W1)</th>
+                <th>第二週 (W2)</th>
+                <th>第三週 (W3)</th>
+                <th>第四週 (W4)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="task-name">前月實際數結算 (Actual First Cut)</td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span id="drag1" class="bar actual" draggable="true" ondragstart="drag(event)"></span></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+            </tr>
+            <tr>
+                <td class="task-name">前月實際數確認 (Actual Second Cut)</td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span id="drag2" class="bar actual" draggable="true" ondragstart="drag(event)"></span></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+            </tr>
+            <tr>
+                <td class="task-name">下月目標預測與提交 (Forecast Target)</td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span id="drag3" class="bar forecast" draggable="true" ondragstart="drag(event)"></span></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+            </tr>
+            <tr>
+                <td class="task-name">業務單位目標對齊 (Target Alignment)</td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span id="drag4" class="bar align" draggable="true" ondragstart="drag(event)"></span></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+            </tr>
+            <tr>
+                <td class="task-name">預算檔案最終提交 (Budget Submission)</td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></td>
+                <td ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span id="drag5" class="bar submit" draggable="true" ondragstart="drag(event)"></span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#27ae60;"></span> 實際數結算 (Actuals)</div>
+        <div class="legend-item"><span class="dot" style="background:#3498db;"></span> 預測提交 (Forecast)</div>
+        <div class="legend-item"><span class="dot" style="background:#f39c12;"></span> 跨部門溝通 (Alignment)</div>
+        <div class="legend-item"><span class="dot" style="background:#e74c3c;"></span> 最終交付 (Filing)</div>
+    </div>
+</div>
+
+<script>
+    function allowDrop(ev) {
+        ev.preventDefault();
+        // 增加視覺提示
+        if (ev.target.tagName === "TD") {
+            ev.target.classList.add("drag-over");
+        }
+    }
+
+    function dragLeave(ev) {
+        ev.target.classList.remove("drag-over");
+    }
+
+    function drag(ev) {
+        ev.dataTransfer.setData("text", ev.target.id);
+    }
+
+    function drop(ev) {
+        ev.preventDefault();
+        ev.target.classList.remove("drag-over");
+        
+        var data = ev.dataTransfer.getData("text");
+        var draggedElement = document.getElementById(data);
+        
+        // 確保只能掉落在 TD 格子裡，且該格子目前沒有其他進度條
+        if (ev.target.tagName === "TD" && ev.target.children.length === 0) {
+            ev.target.appendChild(draggedElement);
+        }
+    }
+</script>
+
+</body>
+</html>
